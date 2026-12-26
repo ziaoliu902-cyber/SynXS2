@@ -34,3 +34,9 @@ python benchmarks/validate_stress_injection.py --output results/stress.json
 ```
 
 The cache-bypass measurement requires Windows. Raw data are not redistributed here.
+
+## Paired verification
+
+- Run `python benchmarks/matched.py PATH_TO_STREAM_DATA` for both CPU processing modes with outlier rejection disabled. The CUDA check compares sparse and dense normalization with the same dynamic outlier detection.
+- Run `python benchmarks/validate_dual_paired.py --input PATH_TO_DKF415_NPZ --output results/dual_paired.json`. The NPZ contains the q grid and reduced observations as arrays named q and Y. Rigid NMF and both dual-scale fits use identical masks for seeds 2025–2034. The prior weight is 0 or 0.1.
+- The harmonic stress JSON labels the estimate as apparent differential stress and records the reference mode and supplied reference positions or coefficients. The numeric MPa keys are retained.

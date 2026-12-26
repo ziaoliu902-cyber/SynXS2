@@ -85,6 +85,8 @@ class HarmonicStressResult:
 
     e2_covariance: np.ndarray | None = None
 
+    stress_reference: dict[str, Any] = field(default_factory=lambda: {"mode": "none"})
+
     def to_dict(self) -> dict[str, Any]:
         return {
             "ring_targets": [round(float(x), 4) for x in self.ring_targets],
@@ -97,6 +99,8 @@ class HarmonicStressResult:
             "principal_angle_deg": round(self.principal_angle_deg, 2),
             "delta_sigma_purified_mpa": round(self.delta_sigma_purified_mpa, 2),
             "delta_sigma_purified_err_mpa": round(self.delta_sigma_purified_err_mpa, 2),
+            "stress_quantity": "apparent_differential_stress",
+            "stress_reference": self.stress_reference,
             "delta_sigma_naive_mpa": round(self.delta_sigma_naive_mpa, 2),
             "r2_naive_m2": round(self.r2_naive_m2, 4),
             "r2_harmonic_m12": round(self.r2_harmonic_m12, 4),
@@ -310,6 +314,16 @@ def decouple_harmonic_wobble_and_stress(
             "xec": xecs[r_idx],
         })
 
+    if ring_reference is not None:
+        stress_reference = {"mode": "ring_interpolation",
+                            "q_Ainv": np.asarray(ring_reference[0], dtype=float).tolist()}
+    elif calibrant_e2 is not None:
+        stress_reference = {"mode": "constant_harmonic",
+                            "e2": [float(value) for value in calibrant_e2],
+                            "covariance_supplied": calibrant_covariance is not None}
+    else:
+        stress_reference = {"mode": "none"}
+
     return HarmonicStressResult(
         ring_targets=targets,
         hkl_list=list(hkl_list) if hkl_list is not None else None,
@@ -322,6 +336,7 @@ def decouple_harmonic_wobble_and_stress(
         wobble_phase_deg=wob_phase,
         wobble_offset_um=wob_um,
         e2_covariance=sub_cov,
+        stress_reference=stress_reference,
         e2c=e2c_eff,
         e2s=e2s_eff,
         eps_dev_pct=eps_dev * 100.0,

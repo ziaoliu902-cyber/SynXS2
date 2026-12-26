@@ -166,6 +166,8 @@ class DualScalePhysicalMCR:
         lr: float = 0.03,
         device: str = "auto",
         seed: int = 42,
+        *,
+        missing_prior_weight: float = 0.1,
     ) -> None:
         self.n_cryst_components = int(n_cryst_components)
         self.include_amorphous_halo = bool(include_amorphous_halo)
@@ -188,6 +190,9 @@ class DualScalePhysicalMCR:
         self.lr = float(lr)
         self.device_str = device
         self.seed = int(seed)
+        self.missing_prior_weight = float(missing_prior_weight)
+        if not np.isfinite(self.missing_prior_weight) or self.missing_prior_weight < 0:
+            raise ValueError("missing_prior_weight must be finite and nonnegative")
 
     def fit(
         self,
@@ -395,7 +400,7 @@ class DualScalePhysicalMCR:
 
             if prior is not None:
                 # Weak temporal constraint on missing predictions only.
-                data_loss = data_loss + 0.1 * torch.mean(prior * (pred - Y_t)**2)
+                data_loss = data_loss + self.missing_prior_weight * torch.mean(prior * (pred - Y_t)**2)
             d2_S = S_norm[:, 2:] - 2.0 * S_norm[:, 1:-1] + S_norm[:, :-2]
             reg_S = self.spec_smooth_weight * torch.mean(d2_S ** 2)
 

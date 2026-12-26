@@ -36,6 +36,24 @@ def main(root):
             r=obj.integrate_batch(x,enable_gpu_zinger=False)
             return r.intensity,r.sigma_i
         out=measure(run,device)
+        if device == 'cpu':
+            def cpu_single():
+                rows = [obj.integrate_batch(frame[None], enable_gpu_zinger=False) for frame in x]
+                return tuple(np.concatenate([getattr(row, name) for row in rows])
+                             for name in ('intensity', 'sigma_i'))
+            single = measure(cpu_single, 'synxs_cpu_single')
+            for a, b in zip(single, out):
+                np.testing.assert_allclose(a, b, rtol=1e-6, atol=1e-6)
+        if device == 'cuda':
+            sparse = obj.integrate_batch(x[:16], enable_gpu_zinger=True)
+            dense = obj.integrate_batch(x[:16], enable_gpu_zinger=True, force_dense_den=True)
+            np.testing.assert_array_equal(sparse.n_zingers, dense.n_zingers)
+            results['dynamic_mask_check'] = {'zingers': int(sparse.n_zingers.sum())}
+            assert results['dynamic_mask_check']['zingers'] > 0
+            for name in ('intensity', 'sigma_i'):
+                a, b = getattr(sparse, name), getattr(dense, name)
+                np.testing.assert_allclose(a, b, rtol=1e-6, atol=1e-8)
+                results['dynamic_mask_check'][name + '_max_abs'] = float(np.max(np.abs(a-b)))
         for name,a,b in zip(['I','sigma'],out,ref):
             results[device][name+'_relative_l2']=float(np.linalg.norm(a-b)/np.linalg.norm(b))
             results[device][name+'_max_abs']=float(np.max(abs(a-b)))
@@ -47,7 +65,7 @@ def main(root):
         after=obj.integrate_batch(first,enable_gpu_zinger=False).intensity
         np.testing.assert_allclose(after,before,rtol=1e-6,atol=1e-6)
     print(json.dumps(results,indent=2))
-    Path(__file__).with_name('results').joinpath('matched.json').write_text(json.dumps(results,indent=2))
+    Path(__file__).with_name('results').joinpath('matched_paired.json').write_text(json.dumps(results,indent=2))
 
 if __name__=='__main__':
     main(Path(sys.argv[1] if len(sys.argv)>1 else 'D:/SYNXS/popc'))

@@ -29,9 +29,30 @@ def main():
             signal+=amp*np.exp(-.5*((q[None,:]-peak[:,None])/width)**2)
         signal+=rng.normal(0,.4,signal.shape)
         cake=Cake2DResult(q=q,chi_deg=chi,intensity_2d=signal,unit="q_A^-1",mask_status="none")
-        fit=decouple_harmonic_wobble_and_stress(cake,ring_targets=[2.796,3.229],
+        fit_options = dict(ring_targets=[2.796,3.229],
             hkl_list=[(1,1,1),(2,0,0)],wavelength_A=wl,dist_m=.5,
             youngs_modulus_gpa=E,poisson_ratio=nu,zener_anisotropy=1.,sector_group=3)
+        fit = decouple_harmonic_wobble_and_stress(cake, **fit_options)
+        if stress == 0:
+            constant = decouple_harmonic_wobble_and_stress(
+                cake, **fit_options, calibrant_e2=(0., 0.),
+                calibrant_covariance=np.eye(2) * 1e-10,
+            ).to_dict()["stress_reference"]
+            assert constant == {"mode": "constant_harmonic", "e2": [0., 0.],
+                                "covariance_supplied": True}
+            ring_q = [2.6, 3.4]
+            interpolated = decouple_harmonic_wobble_and_stress(
+                cake, **fit_options, ring_reference=(
+                    np.array(ring_q), np.zeros((2, 2)),
+                    np.repeat((np.eye(2) * 1e-10)[None], 2, axis=0),
+                ),
+            ).to_dict()["stress_reference"]
+            assert interpolated == {"mode": "ring_interpolation", "q_Ainv": ring_q}
+        payload = fit.to_dict()
+        assert payload["stress_quantity"] == "apparent_differential_stress"
+        assert payload["stress_reference"] == {"mode": "none"}
+        assert payload["delta_sigma_purified_mpa"] == round(fit.delta_sigma_purified_mpa, 2)
+        assert abs(stress - fit.delta_sigma_purified_mpa) < 0.5
         rows.append(dict(true_mpa=stress,recovered_mpa=fit.delta_sigma_purified_mpa,
                          error_mpa=fit.delta_sigma_purified_mpa-stress,r2=fit.r2_harmonic_m12))
     args.output.parent.mkdir(parents=True,exist_ok=True)

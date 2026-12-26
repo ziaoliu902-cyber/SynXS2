@@ -773,17 +773,18 @@ def prepare_holdout(q, Y, train):
     return filled, np.where(train, noise, noise * 1e12)
 
 
-def fit_masked_dual(q, Y_train, sig_cv, train):
+def fit_masked_dual(q, Y_train, sig_cv, train, *, missing_prior_weight=0.1):
     ds_cv = DualScalePhysicalMCR(
         n_cryst_components=2, include_amorphous_halo=True, include_baseline=True,
         n_halo_knots=12, max_strain=0.03, max_size_bins=20.0, max_microstrain_bins=10.0,
         size_smooth_weight=5e-4, microstrain_smooth_weight=5e-4, broadening_l2_weight=1e-5,
         spec_smooth_weight=1e-5, n_adam=550, n_lbfgs=120, device="auto",
+        missing_prior_weight=missing_prior_weight,
     ).fit(q, Y_train, sigma_series=sig_cv, observed_mask=train)
     return ds_cv
 
 
-def score_split(q, Y, seed, dual_only=False):
+def score_split(q, Y, seed, dual_only=False, *, paired=False):
     n_fr = len(Y)
     # 1. Out-of-sample 20% staggered q-block hold-out cross-validation
     rng = np.random.default_rng(seed)
@@ -807,6 +808,18 @@ def score_split(q, Y, seed, dual_only=False):
         return _r2_sub(Y, result.I_recon_q, holdout)
     C_nmf_cv, S_nmf_cv, P_nmf_cv = _weighted_nmf_masked(Y_train, train.astype(np.float64), n_components=2, n_iter=400)
     r2_nmf_tr, r2_nmf_ho = _r2_sub(Y, P_nmf_cv, train), _r2_sub(Y, P_nmf_cv, holdout)
+
+    if paired:
+        return {
+            "seed": seed,
+            "rigid_nmf_r2": r2_nmf_ho,
+            "dual_r2": {
+                str(weight): _r2_sub(Y, fit_masked_dual(
+                    q, Y_train, sig_cv, train, missing_prior_weight=weight
+                ).I_recon_q, holdout)
+                for weight in (0.0, 0.1)
+            },
+        }
 
     sh_cv = WarpedDifferentiableMCR(n_components=2, max_strain=0.03, n_adam=320, n_lbfgs=80, device="auto").fit(q, Y_train, sigma_series=sig_cv)
     r2_sh_tr, r2_sh_ho = _r2_sub(Y, sh_cv.I_recon_q, train), _r2_sub(Y, sh_cv.I_recon_q, holdout)
