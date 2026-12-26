@@ -1,0 +1,38 @@
+[
+  {
+    "repetition": 0,
+    "mode": "buffered_pre_read",
+    "seconds": 0.04577729999436997,
+    "bytes": 77434112
+  },
+  {
+    "repetition": 0,
+    "mode": "unbuffered_os_cache_bypass",
+    "seconds": 0.08329439999943133,
+    "bytes": 77434112
+  },
+  {
+    "repetition": 1,
+    "mode": "unbuffered_os_cache_bypass",
+    "seconds": 0.05749659999855794,
+    "bytes": 77434112
+  },
+  {
+    "repetition": 1,
+    "mode": "buffered_pre_read",
+    "seconds": 0.03969119999965187,
+    "bytes": 77434112
+  },
+  {
+    "repetition": 2,
+    "mode": "unbuffered_os_cache_bypass",
+    "seconds": 0.07903349999105558,
+    "bytes": 77434112
+  },
+  {
+    "repetition": 2,
+    "mode": "buffered_pre_read",
+    "seconds": 0.047234500001650304,
+    "bytes": 77434112
+  }
+]

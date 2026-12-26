@@ -1,0 +1,83 @@
+[
+  {
+    "batch": 256,
+    "fps": 837.22,
+    "seconds": 1.2231,
+    "zingers": 2515,
+    "repetition": 0,
+    "cache": "pre-read; residency unverified",
+    "process": "fresh"
+  },
+  {
+    "batch": 64,
+    "fps": 1367.41,
+    "seconds": 0.7489,
+    "zingers": 2515,
+    "repetition": 0,
+    "cache": "pre-read; residency unverified",
+    "process": "fresh"
+  },
+  {
+    "batch": 128,
+    "fps": 1371.51,
+    "seconds": 0.7466,
+    "zingers": 2515,
+    "repetition": 0,
+    "cache": "pre-read; residency unverified",
+    "process": "fresh"
+  },
+  {
+    "batch": 128,
+    "fps": 1399.74,
+    "seconds": 0.7316,
+    "zingers": 2515,
+    "repetition": 1,
+    "cache": "pre-read; residency unverified",
+    "process": "fresh"
+  },
+  {
+    "batch": 256,
+    "fps": 1094.35,
+    "seconds": 0.9357,
+    "zingers": 2515,
+    "repetition": 1,
+    "cache": "pre-read; residency unverified",
+    "process": "fresh"
+  },
+  {
+    "batch": 64,
+    "fps": 1458.79,
+    "seconds": 0.702,
+    "zingers": 2515,
+    "repetition": 1,
+    "cache": "pre-read; residency unverified",
+    "process": "fresh"
+  },
+  {
+    "batch": 256,
+    "fps": 1179.99,
+    "seconds": 0.8678,
+    "zingers": 2515,
+    "repetition": 2,
+    "cache": "pre-read; residency unverified",
+    "process": "fresh"
+  },
+  {
+    "batch": 64,
+    "fps": 1483.44,
+    "seconds": 0.6903,
+    "zingers": 2515,
+    "repetition": 2,
+    "cache": "pre-read; residency unverified",
+    "process": "fresh"
+  },
+  {
+    "batch": 128,
+    "fps": 1385.34,
+    "seconds": 0.7392,
+    "zingers": 2515,
+    "repetition": 2,
+    "cache": "pre-read; residency unverified",
+    "process": "fresh"
+  }
+]

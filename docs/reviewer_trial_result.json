@@ -1,0 +1,30 @@
+{
+  "source_doi": "10.6084/m9.figshare.30080968.v1",
+  "input_sha256": "babec1bb3db97782a7e735dd633cf7803abeb9162f9dd7a14e0c3665bc2449bb",
+  "frames": [
+    0,
+    30,
+    61,
+    92,
+    122,
+    153,
+    184,
+    215
+  ],
+  "fit": {
+    "r2": 0.85505,
+    "chi2_red": 2539.3131,
+    "device": "cpu",
+    "n_cryst_components": 3,
+    "include_amorphous_halo": false,
+    "max_size_fwhm_q": 0.1158,
+    "max_microstrain_fwhm_rel_pct": 2.0929,
+    "max_abs_strain_pct": 2.8413,
+    "baseline_range": [
+      1185.9969,
+      2665.9578
+    ],
+    "amorphous_fraction_range": null
+  },
+  "scope": "Installation trial and in-sample reconstruction only"
+}
